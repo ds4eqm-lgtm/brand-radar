@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23408e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>새로고침 노출 레이더</title>
+<style>
+:root{--g:#23408e;--g2:#e7edfb;--bg:#f1f4f9;--card:#fff;--ink:#151b2b;--mu:#5d6576;--line:#d5dbe7;--red:#c0392b;--new:#e8590c;--ok:#1f8a4c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+header{background:var(--g);color:#fff;box-shadow:0 2px 8px rgba(10,20,50,.18)}
+.hin{max-width:760px;margin:0 auto;padding:10px 12px 8px}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font-size:19px;margin:0;flex:1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ver{font-size:12px;opacity:.75;font-weight:normal;margin-left:4px}
+.hbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 12px;font-size:15px}
+#stat{font-size:13px;opacity:.95;margin-top:6px;line-height:1.5}
+#stat .warn{color:#ffd28a;font-weight:bold;margin-left:4px}
+.pchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pchip{border:0;border-radius:999px;padding:3px 9px;font-size:12.5px;background:rgba(255,255,255,.18);color:#fff}
+.pchip.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7ff0a9;margin-right:5px;vertical-align:1px}
+.pchip.off{opacity:.7}
+.pchip.bad{background:#ffd8cc;color:#8a1f05}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 90px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.srow{display:flex;gap:6px}
+.srow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;background:#fbfcfe}
+.srow input:focus{outline:none;border-color:var(--g)}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:bold;white-space:nowrap}
+.btn.sub{background:var(--g2);color:var(--g)}
+.btn.red{background:#fdecea;color:var(--red)}
+.btn:disabled{opacity:.5}
+.hint{font-size:12.5px;color:var(--mu);margin:7px 2px 0;line-height:1.5}
+details.lk{margin-top:8px}
+details.lk summary{font-size:14px;color:var(--g);font-weight:bold;cursor:pointer;padding:4px 2px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links a{text-decoration:none;border:1px solid var(--line);background:#f7f9fd;border-radius:999px;padding:6px 11px;font-size:14px}
+#newbar{display:none;background:#fff4ec;border:1px solid #f6c7a8;color:#9a3a07;border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:14.5px}
+#newbar b{color:var(--new)}
+#newbar button{background:none;border:0;color:#9a3a07;text-decoration:underline;padding:0 0 0 6px;font-size:14px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
+.tab{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:15px;display:flex;align-items:center;gap:5px}
+.tab.on{border-color:var(--g);background:var(--g);color:#fff}
+.tab b{font-weight:bold}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.nwc{font-style:normal;background:var(--new);color:#fff;border-radius:999px;font-size:11.5px;padding:1px 6px;margin-left:2px}
+#flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px}
+.chip.on{background:var(--g2);border-color:var(--g);color:var(--g);font-weight:bold}
+#flt select{margin-left:auto;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin-bottom:8px;display:flex;gap:10px}
+.card.new{border-color:#f3a77b;box-shadow:0 0 0 2px #fde3d2}
+.card.off{background:#fafbfc}
+.cb{flex:1;min-width:0}
+.th{flex:none;width:116px;position:relative;align-self:flex-start}
+.th img{width:116px;height:66px;object-fit:cover;border-radius:9px;display:block;background:#dde3ee}
+.du{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;font-size:11.5px;border-radius:5px;padding:0 4px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mu)}
+.tg{border-radius:6px;padding:1px 6px;font-size:12px;font-weight:bold;background:#eef1f6;color:#3b4456}
+.tg-news{background:#e8f0ff;color:#2453b3}.tg-blog{background:#e6f6ec;color:#17733d}.tg-cafe{background:#fff1df;color:#9a5a00}
+.tg-kin{background:#f1e9ff;color:#6234b0}.tg-video{background:#ffe9e7;color:#b3261e}.tg-short{background:#ffe2f1;color:#a3155f}.tg-web{background:#eef1f6;color:#3b4456}
+.site{font-weight:bold;color:#39414f;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nwb{background:var(--new);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:bold}
+.have{background:#e6f6ec;color:var(--ok);border-radius:6px;padding:0 6px;font-size:12px;font-weight:bold}
+.tt{display:block;font-weight:bold;font-size:16px;line-height:1.4;margin-top:4px;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+.tt:active{color:var(--g)}
+.ds{margin:4px 0 0;font-size:14px;color:#454d5c;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--mu)}
+.ft .kw{flex:1;min-width:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font-size:13px;color:var(--mu)}
+.sec{font-size:15px;margin:14px 2px 8px;display:flex;align-items:center;gap:6px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;color:var(--mu);line-height:1.6;font-size:15px}
+#offBox{margin-top:6px}
+.offbtn{width:100%;background:none;border:1px dashed var(--line);border-radius:12px;padding:10px;color:var(--mu);font-size:14px}
+.note{font-size:14px;color:var(--mu);line-height:1.55;margin:6px 2px}
+.err{font-size:13.5px;color:var(--red);margin:4px 2px}
+#live{background:#fff;border:2px solid var(--g);border-radius:14px;padding:10px;margin-bottom:12px}
+.lhead{display:flex;align-items:center;gap:8px}
+.lhead b{flex:1;font-size:16px}
+.x{background:var(--g2);border:0;color:var(--g);border-radius:8px;padding:5px 10px;font-size:14px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--g2);border-top-color:var(--g);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2433;color:#fff;border-radius:12px;padding:10px 16px;font-size:14.5px;max-width:92vw;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:.96}
+#upbar{display:none;background:#fff8d9;border:1px solid #ecd27a;border-radius:12px;padding:8px 11px;margin-bottom:10px;font-size:14px}
+#sheet{position:fixed;inset:0;background:rgba(10,16,30,.45);z-index:50;display:none}
+#sheet.on{display:block}
+.sh{position:absolute;left:0;right:0;bottom:0;top:6vh;background:var(--bg);border-radius:18px 18px 0 0;overflow:auto;-webkit-overflow-scrolling:touch}
+.shin{max-width:760px;margin:0 auto;padding:12px 12px 60px}
+.shh{display:flex;align-items:center;position:sticky;top:0;background:var(--bg);padding:6px 0 8px;z-index:2}
+.shh h2{flex:1;margin:0;font-size:19px}
+.sb{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.sb h3{margin:0 0 8px;font-size:16px}
+.sb .ok{color:var(--ok);font-weight:bold}
+.sb .bad{color:var(--red);font-weight:bold}
+.fld{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfcfe}
+textarea.fld{min-height:70px;resize:vertical}
+.row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.kwr{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:#fbfcfe}
+.kwr .l1{display:flex;gap:6px;align-items:center}
+.kwr .l1 input.kq{flex:1;min-width:0}
+.kwr .km{margin-top:6px}
+.kwr.offk{opacity:.6}
+.sw{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mu);white-space:nowrap}
+.sw input{width:20px;height:20px}
+.steps{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#39414f}
+.mono{font-family:Consolas,monospace;background:#eef1f6;border-radius:6px;padding:1px 6px;font-size:14px}
+.kst{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #edf0f5}
+.kst:first-of-type{border-top:0}
+.kst .nm{font-weight:bold;width:86px;flex:none}
+.kst .sv{flex:1;font-size:14px}
+details.kg summary{color:var(--g);font-size:14px;cursor:pointer;padding:2px 0}
+.log{width:100%;border-collapse:collapse;font-size:13px}
+.log td{border-top:1px solid #edf0f5;padding:5px 4px;vertical-align:top}
+.small{font-size:12.5px;color:var(--mu);line-height:1.5}
+@media (max-width:420px){.th{width:96px}.th img{width:96px;height:56px}.tt{font-size:15.5px}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="top"><h1>새로고침 노출 레이더<span class="ver" id="ver"></span></h1><button class="hbtn" id="bReload" title="새로 불러오기">↻</button><button class="hbtn" id="bSet">설정</button></div>
+  <div id="stat">불러오는 중…</div>
+</div></header>
+
+<div class="wrap">
+  <div id="upbar"></div>
+  <section class="box">
+    <div class="srow"><input id="qIn" type="search" placeholder="찾을 말 (예: 하프키트)" enterkeyhint="search" autocomplete="off"><button class="btn" id="bLive">새로 검색</button></div>
+    <div class="hint">입력하면 모아 둔 것 안에서 바로 걸러져요. 새로 검색은 지금 인터넷에서 다시 찾아요.</div>
+    <details class="lk" id="dLinks"><summary>인스타·틱톡·오늘의집 같은 다른 곳에서 바로 열기</summary><div class="links" id="links"></div></details>
+  </section>
+  <section id="live" hidden></section>
+  <div id="newbar"></div>
+  <nav id="tabs"></nav>
+  <div id="flt"></div>
+  <main id="list"><div class="empty">불러오는 중…</div></main>
+  <div id="offBox"></div>
+</div>
+
+<div id="sheet"><div class="sh"><div class="shin">
+  <div class="shh"><h2>설정</h2><button class="x" id="shX">닫기</button></div>
+  <div id="shBody"></div>
+</div></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const VER='0.1';
+const REPO='ds4eqm-lgtm/brand-radar';
+const API='https://api.github.com/repos/'+REPO;
+const RAW='https://raw.githubusercontent.com/'+REPO+'/data/';
+const SECRET_URL='https://github.com/'+REPO+'/settings/secrets/actions/new';
+const SECRETS_URL='https://github.com/'+REPO+'/settings/secrets/actions';
+const ACTIONS_URL='https://github.com/'+REPO+'/actions';
+const TOKEN_URL='https://github.com/settings/personal-access-tokens/new';
+const qp=new URLSearchParams(location.search);
+const TEST_DATA=qp.get('data');
+const P={
+  naver:{n:'네이버',c:'#03a94d',types:['news','blog','cafe','kin','web']},
+  daum:{n:'다음',c:'#2a6ae9',types:['web','blog','cafe','video']},
+  youtube:{n:'유튜브',c:'#e62117',types:['video','short']},
+  gnews:{n:'구글 뉴스',c:'#4b5bd6',types:['news']},
+  alert:{n:'구글 알리미',c:'#7a5bd6',types:['web']}};
+const T={news:'뉴스',blog:'블로그',cafe:'카페',kin:'지식iN',web:'웹문서',video:'영상',short:'숏츠'};
+const ORDER=['naver','daum','youtube','gnews','alert'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
+const sq=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const b64=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+
+let items=[],status=null,cfg=null,cfgSha=null,tok=ls('radarTok')||'';
+let tab=null,typeF='all',period='all',find='',showOff=false,seenSince=null,liveTimer=null,runTimer=null;
+let hideS=new Set(),keepS=new Set();
+
+/* ---------- 시간 ---------- */
+function toDate(s){if(!s)return null;const d=new Date(String(s).length===10?s+'T00:00:00+09:00':s);return isNaN(d)?null:d}
+function kparts(d){const k=new Date(d.getTime()+9*3600e3);return{y:k.getUTCFullYear(),m:k.getUTCMonth()+1,d:k.getUTCDate(),h:k.getUTCHours(),mi:k.getUTCMinutes()}}
+function fmt(s,withTime){const d=toDate(s);if(!d)return'';const p=kparts(d),ny=kparts(new Date()).y;
+  let r=(p.y!==ny?String(p.y).slice(2)+'.':'')+p.m+'.'+String(p.d).padStart(2,'0');
+  if(withTime&&String(s).length>10)r+=' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0');return r}
+function ago(s){const d=toDate(s);if(!d)return'';const m=Math.round((Date.now()-d)/60000);if(m<1)return'방금';if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<48)return h+'시간 전';return Math.round(h/24)+'일 전'}
+function dur(sec){sec=+sec||0;const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
+function num(n){n=+n||0;if(n>=10000)return(Math.round(n/1000)/10)+'만';return n.toLocaleString('ko-KR')}
+function kstMidnight(){const p=kparts(new Date());return Date.UTC(p.y,p.m-1,p.d)-9*3600e3}
+
+/* ---------- 판단 ---------- */
+const typeOf=it=>it.p==='youtube'&&it.short?'short':it.t;
+const isOk=it=>keepS.has(it.id)||(!hideS.has(it.id)&&!!it.ok);
+const when=it=>it.pub||it.first||'';
+function isNew(it){if(it.base||!seenSince)return false;const d=toDate(it.first);return!!d&&d.getTime()>seenSince}
+function inPeriod(it){if(period==='all')return true;const d=toDate(when(it));if(!d)return true;
+  return period==='today'?d.getTime()>=kstMidnight():d.getTime()>=Date.now()-7*864e5}
+function seenInit(){let prev=ls('radarSeenPrev'),cur=ls('radarSeenCur');const n=Date.now();
+  if(!cur||n-Date.parse(cur)>30*60e3){prev=cur;cur=new Date(n).toISOString();lsSet('radarSeenPrev',prev);lsSet('radarSeenCur',cur)}
+  seenSince=prev?Date.parse(prev):n-24*3600e3}
+
+/* ---------- 불러오기 ---------- */
+function gh(extra){return Object.assign({Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},extra||{})}
+async function getText(url,opt){const r=await fetch(url,Object.assign({cache:'no-store'},opt||{}));if(!r.ok)throw new Error(String(r.status));return r.text()}
+async function rawApi(path,ref){return getText(API+'/contents/'+path+'?ref='+ref+'&t='+Date.now(),{headers:gh({Accept:'application/vnd.github.raw+json'})})}
+function pj(t){try{return JSON.parse(t)}catch(e){return null}}
+function normCfg(c){c=c&&typeof c==='object'?c:{};const o={keywords:[],exclude:[],hide:[],keep:[],alerts:[],quiet:[23,7]};
+  if(Array.isArray(c.keywords))o.keywords=c.keywords.map(k=>typeof k==='string'?{q:k}:k).filter(k=>k&&k.q).map(k=>({q:String(k.q).trim(),must:Array.isArray(k.must)?k.must.map(String).filter(Boolean):[],on:k.on!==false}));
+  for(const f of['exclude','hide','keep','alerts'])if(Array.isArray(c[f]))o[f]=c[f].map(String).filter(Boolean);
+  if(Array.isArray(c.quiet)&&c.quiet.length===2)o.quiet=c.quiet.map(Number);return o}
+async function loadCfg(){
+  if(tok){try{const r=await fetch(API+'/contents/config.json?ref=main&t='+Date.now(),{headers:gh(),cache:'no-store'});
+    if(r.ok){const j=await r.json();cfgSha=j.sha;cfg=normCfg(pj(unb64(j.content)));return}}catch(e){}}
+  try{cfg=normCfg(pj(await getText((qp.get('cfg')||'config.json')+'?t='+Date.now())))}catch(e){cfg=cfg||normCfg({})}}
+async function loadData(){
+  let it=null,st=null;
+  if(tok){try{[it,st]=await Promise.all([rawApi('items.json','data'),rawApi('status.json','data')])}catch(e){it=st=null}}
+  if(it==null){const base=TEST_DATA||RAW;try{[it,st]=await Promise.all([getText(base+'items.json?t='+Date.now()),getText(base+'status.json?t='+Date.now())])}catch(e){}}
+  const d=pj(it);items=d&&Array.isArray(d.items)?d.items:[];status=pj(st)}
+async function loadAll(){await Promise.all([loadCfg(),loadData()]);hideS=new Set(cfg.hide);keepS=new Set(cfg.keep);render()}
+
+/* ---------- 그리기 ---------- */
+function render(){renderStat();renderNew();if(find){$('#tabs').style.display='none';$('#flt').style.display='none';renderFind()}
+  else{$('#tabs').style.display='';$('#flt').style.display='';renderTabs();renderFilters();renderList()}}
+function provsShown(){const a=ORDER.filter(p=>(status&&status.prov&&status.prov[p]&&status.prov[p].on)||items.some(it=>it.p===p));return a.length?a:['gnews']}
+function renderStat(){
+  const el=$('#stat');
+  if(!status){el.innerHTML='아직 첫 수집 전이에요. 저장소에 올린 뒤 몇 분 안에 처음 모아요.';return}
+  const age=(Date.now()-Date.parse(status.last))/60000;
+  let h='마지막 확인 '+esc(fmt(status.last,true))+' ('+esc(ago(status.last))+') · 1시간마다 자동';
+  if(age>150)h+='<a class="warn" href="'+ACTIONS_URL+'" target="_blank" rel="noopener">자동 확인이 멈춘 것 같아요</a>';
+  const chips=ORDER.filter(p=>p!=='alert'||(status.prov&&status.prov.alert&&(status.prov.alert.on||status.prov.alert.err))).map(p=>{
+    const s=(status.prov||{})[p]||{};let c,t;
+    if(s.err){c='bad';t='오류'}else if(!s.on){c='off';t=s.why||'꺼짐'}else{c='on';t=(s.n||0)+'건'}
+    return '<button class="pchip '+c+'" data-key="'+p+'">'+P[p].n+' '+esc(t)+'</button>'}).join('');
+  el.innerHTML=h+'<div class="pchips">'+chips+'</div>'}
+function renderNew(){
+  const nw=items.filter(it=>isOk(it)&&isNew(it));const bar=$('#newbar');
+  if(!nw.length){bar.style.display='none';return}
+  const by={};nw.forEach(it=>{by[it.p]=(by[it.p]||0)+1});
+  bar.innerHTML='지난번 본 뒤로 새로 잡힌 것 <b>'+nw.length+'건</b> · '+ORDER.filter(p=>by[p]).map(p=>'<button data-tab="'+p+'">'+P[p].n+' '+by[p]+'</button>').join(' ');
+  bar.style.display='block'}
+function pickTab(provs){let best=null,bt=0;for(const it of items){if(!isOk(it)||!isNew(it)||!provs.includes(it.p))continue;const t=Date.parse(it.first)||0;if(t>bt){bt=t;best=it.p}}
+  if(best)return best;let lt=0;for(const it of items){if(!isOk(it)||!provs.includes(it.p))continue;const t=(toDate(when(it))||0)*1;if(t>lt){lt=t;best=it.p}}return best||provs[0]}
+function renderTabs(){const provs=provsShown();if(!tab||!provs.includes(tab))tab=pickTab(provs);
+  $('#tabs').innerHTML=provs.map(p=>{const ok=items.filter(it=>it.p===p&&isOk(it));const nw=ok.filter(isNew).length;
+    return '<button class="tab'+(p===tab?' on':'')+'" data-p="'+p+'"><span class="dot" style="background:'+P[p].c+'"></span>'+P[p].n+' <b>'+ok.length+'</b>'+(nw?'<i class="nwc">+'+nw+'</i>':'')+'</button>'}).join('')}
+function renderFilters(){const ok=items.filter(it=>it.p===tab&&isOk(it));const types=P[tab].types.filter(t=>ok.some(it=>typeOf(it)===t));
+  if(typeF!=='all'&&!types.includes(typeF))typeF='all';
+  $('#flt').innerHTML=(types.length>1?['all'].concat(types).map(t=>'<button class="chip'+(t===typeF?' on':'')+'" data-t="'+t+'">'+(t==='all'?'전체':T[t])+'</button>').join(''):'')+
+    '<select id="per"><option value="all">21일 전부</option><option value="7">최근 7일</option><option value="today">오늘</option></select>';
+  $('#per').value=period}
+function card(it,opt){opt=opt||{};const ty=typeOf(it),nw=!opt.off&&!opt.live&&isNew(it);
+  const w=it.pub?fmt(it.pub,true):(fmt(it.first)+' 찾음');const url=esc(safeUrl(it.url));
+  const th=it.thumb?'<a class="th" href="'+url+'" target="_blank" rel="noopener"><img src="'+esc(safeUrl(it.thumb))+'" loading="lazy" referrerpolicy="no-referrer" alt="">'+(it.dur?'<span class="du">'+dur(it.dur)+'</span>':'')+'</a>':'';
+  const ex=[];if(it.p==='youtube'&&it.views!=null)ex.push('조회 '+num(it.views));if(it.dur&&!it.thumb)ex.push(dur(it.dur));
+  let act='';if(tok&&!opt.live)act=opt.off?'<button class="mini" data-keep="'+esc(it.id)+'">이건 맞아요</button>':'<button class="mini" data-hide="'+esc(it.id)+'">숨기기</button>';
+  const foot=opt.off?esc(it.why||'관련 없어 보임'):esc((it.kw||[]).join(' · '));
+  return '<article class="card'+(nw?' new':'')+(opt.off?' off':'')+'">'+th+'<div class="cb"><div class="meta"><span class="tg tg-'+ty+'">'+(T[ty]||esc(ty))+'</span><span class="site">'+esc(it.site||'')+'</span><span>'+esc(w)+'</span>'+(nw?'<span class="nwb">새로</span>':'')+(opt.live&&it.have?'<span class="have">이미 모은 것</span>':'')+'</div>'+
+    '<a class="tt" href="'+url+'" target="_blank" rel="noopener">'+esc(it.title)+'</a>'+(it.desc?'<p class="ds">'+esc(it.desc)+'</p>':'')+
+    '<div class="ft">'+(ex.length?'<span>'+ex.join(' · ')+'</span>':'')+'<span class="kw">'+foot+'</span>'+act+'</div></div></article>'}
+const byWhen=(a,b)=>((toDate(when(b))||0)-(toDate(when(a))||0));
+function renderList(){
+  const arr=items.filter(it=>it.p===tab&&isOk(it)&&(typeF==='all'||typeOf(it)===typeF)&&inPeriod(it)).sort(byWhen);
+  const st=status&&status.prov&&status.prov[tab]||{};
+  let h=arr.map(it=>card(it)).join('');
+  if(!h){if(st.on===false)h='<div class="empty">'+P[tab].n+'은(는) 아직 '+esc(st.why||'꺼져 있어')+'요.<br><button class="btn sub" data-open="keys" style="margin-top:10px">키 넣는 법 보기</button></div>';
+    else if(st.err)h='<div class="empty">'+P[tab].n+' 오류: '+esc(st.err)+'</div>';
+    else h='<div class="empty">'+(period==='all'?'아직 잡힌 게 없어요.':'이 기간에는 잡힌 게 없어요.')+'</div>'}
+  if(st.err&&arr.length)h='<p class="err">'+P[tab].n+' 오류: '+esc(st.err)+'</p>'+h;
+  $('#list').innerHTML=h;
+  const off=items.filter(it=>it.p===tab&&!isOk(it)).sort(byWhen);
+  $('#offBox').innerHTML=off.length?'<button class="offbtn" id="offT">'+(showOff?'접어 둔 것 닫기':'관련 없어 보여 접어 둔 것 '+off.length+'건 보기')+'</button>'+(showOff?'<p class="note">검색어는 들어갔지만 우리 회사 얘기가 아닌 것 같아 접어 둔 거예요. 맞는 게 있으면 "이건 맞아요"를 눌러 주세요.</p>'+off.map(it=>card(it,{off:true})).join(''):''):''}
+function renderFind(){const f=sq(find);let h='',n=0;
+  for(const p of ORDER){const arr=items.filter(it=>it.p===p&&isOk(it)&&sq(it.title+' '+(it.desc||'')+' '+(it.site||'')+' '+(it.kw||[]).join(' ')).includes(f)).sort(byWhen);
+    if(!arr.length)continue;n+=arr.length;h+='<h3 class="sec"><span class="dot" style="background:'+P[p].c+'"></span>'+P[p].n+' '+arr.length+'건</h3>'+arr.map(it=>card(it)).join('')}
+  $('#list').innerHTML=n?'<p class="note">모아 둔 것 중 \''+esc(find)+'\' 들어간 것 '+n+'건</p>'+h:'<div class="empty">모아 둔 것 중에 \''+esc(find)+'\' 들어간 게 없어요.<br>새로 검색을 누르면 지금 인터넷에서 다시 찾아요.</div>';
+  $('#offBox').innerHTML=''}
+function linkList(q){q=String(q||'').trim()||'새로고침 데코타일';const e=encodeURIComponent(q),tag=encodeURIComponent(q.replace(/\s+/g,''));
+  return[['네이버','https://search.naver.com/search.naver?query='+e],['네이버 뉴스 최신순','https://search.naver.com/search.naver?where=news&sort=1&query='+e],
+    ['다음','https://search.daum.net/search?w=tot&q='+e],['구글','https://www.google.com/search?q='+e],['구글 뉴스','https://news.google.com/search?q='+e+'&hl=ko&gl=KR&ceid=KR%3Ako'],
+    ['유튜브 최신순','https://www.youtube.com/results?search_query='+e+'&sp=CAI%253D'],['인스타 태그 #'+q.replace(/\s+/g,''),'https://www.instagram.com/explore/tags/'+tag+'/'],
+    ['틱톡','https://www.tiktok.com/search?q='+e],['오늘의집','https://ohou.se/search/index?query='+e],['페이스북','https://www.facebook.com/search/top?q='+e],
+    ['엑스','https://x.com/search?q='+e+'&f=live'],['스레드','https://www.threads.com/search?q='+e]]}
+function linksHtml(q){return linkList(q).map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>').join('')}
+function renderLinks(){$('#links').innerHTML=linksHtml($('#qIn').value)}
+
+/* ---------- 새로 검색 ---------- */
+function liveHead(q,sub){return '<div class="lhead"><b>\''+esc(q)+'\' 새로 검색'+(sub?' <span class="small">'+esc(sub)+'</span>':'')+'</b><button class="x" id="lvX">닫기</button></div>'}
+function liveMsg(t,spin){const m=$('#lvMsg');if(m)m.innerHTML=(spin?'<span class="spin"></span>':'')+esc(t)}
+async function dispatch(q,rid){
+  try{const r=await fetch(API+'/actions/workflows/collect.yml/dispatches',{method:'POST',headers:gh({'Content-Type':'application/json'}),body:JSON.stringify({ref:'main',inputs:{q:q,rid:rid}})});
+    if(r.status===204)return'';if(r.status===401)return'연결 코드가 틀렸거나 기한이 지났어요. 설정에서 다시 넣어 주세요.';
+    if(r.status===403||r.status===404)return'연결 코드에 Actions 쓰기 권한이 없어요. 코드를 만들 때 Actions를 Read and write로 골라 주세요.';
+    return'실행을 못 맡겼어요 ('+r.status+')'}catch(e){return'인터넷 연결을 확인해 주세요'}}
+async function runState(t0){try{const r=await fetch(API+'/actions/runs?event=workflow_dispatch&per_page=5&t='+Date.now(),{headers:gh(),cache:'no-store'});const j=await r.json();
+  const run=(j.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0-90000);if(!run)return'queued';
+  if(run.status==='completed')return run.conclusion==='success'?'done':'failure';return run.status}catch(e){return''}}
+async function liveSearch(){
+  const q=$('#qIn').value.trim();if(!q){toast('찾을 말을 먼저 넣어 주세요');$('#qIn').focus();return}
+  const box=$('#live');box.hidden=false;clearInterval(liveTimer);
+  if(!tok){box.innerHTML=liveHead(q)+'<p class="note">새로 검색은 연결 코드를 넣은 기기에서만 돼요. 설정에서 넣을 수 있어요. 지금은 아래 바로가기로 각 사이트에서 바로 볼 수 있어요.</p><div class="links">'+linksHtml(q)+'</div>';return}
+  const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  box.innerHTML=liveHead(q)+'<p class="note" id="lvMsg"></p><details class="lk"><summary>기다리는 동안 다른 곳에서 바로 열기</summary><div class="links">'+linksHtml(q)+'</div></details>';
+  liveMsg('깃허브에 검색을 맡기는 중…',true);
+  const err=await dispatch(q,rid);if(err){liveMsg(err);return}
+  liveMsg('찾는 중… 보통 30초에서 1분 걸려요',true);
+  const t0=Date.now();let n=0,busy=false;
+  liveTimer=setInterval(async()=>{if(busy)return;busy=true;n++;
+    try{const j=pj(await rawApi('search.json','data'));if(j&&j.rid===rid){clearInterval(liveTimer);renderLive(j);return}}catch(e){}
+    if(n%3===0){const s=await runState(t0);if(s==='failure'){clearInterval(liveTimer);$('#lvMsg').innerHTML='검색 중 오류가 났어요. <a href="'+ACTIONS_URL+'" target="_blank" rel="noopener">깃허브 실행 기록</a>을 확인해 주세요.';return}
+      if(s==='queued')liveMsg('깃허브가 차례를 기다리는 중…',true);else if(s)liveMsg('찾는 중… 보통 30초에서 1분 걸려요',true)}
+    if(Date.now()-t0>240000){clearInterval(liveTimer);liveMsg('오래 걸리고 있어요. 조금 뒤에 새로 검색을 다시 눌러 주세요.')}
+    busy=false},5000)}
+function renderLive(j){
+  const watched=cfg.keywords.some(k=>sq(k.q)===sq(j.q));
+  let h=liveHead(j.q,fmt(j.at,true));
+  h+=watched?'<p class="note">이미 계속 지켜보는 검색어예요.</p>':'<div class="row"><button class="btn sub" id="lvWatch" data-q="'+esc(j.q)+'">이 검색어 계속 지켜보기</button></div>';
+  const res=j.res||{};let any=false;
+  for(const p of ORDER){const r=res[p];if(!r)continue;any=true;
+    h+='<h3 class="sec"><span class="dot" style="background:'+P[p].c+'"></span>'+P[p].n+' '+(r.items||[]).length+'건</h3>'+(r.err?'<p class="err">'+esc(r.err)+'</p>':'');
+    h+=(r.items||[]).map(it=>card(Object.assign({},it,{first:j.at}),{live:true})).join('')||'<p class="note">찾은 게 없어요.</p>'}
+  const offP=['naver','daum','youtube'].filter(p=>!res[p]);
+  if(offP.length)h+='<p class="note">키가 없어 안 찾은 곳: '+offP.map(p=>P[p].n).join(' · ')+'</p>';
+  if(!any)h+='<p class="note">결과가 비었어요.</p>';
+  h+='<details class="lk"><summary>다른 곳에서 바로 열기</summary><div class="links">'+linksHtml(j.q)+'</div></details>';
+  $('#live').innerHTML=h}
+
+/* ---------- 설정 저장 (깃허브) ---------- */
+async function editCfg(mut,msg){
+  if(!tok){toast('연결 코드를 넣어야 고칠 수 있어요');return false}
+  for(let i=0;i<3;i++){
+    if(!cfgSha||i>0)await loadCfg();
+    const next=normCfg(JSON.parse(JSON.stringify(cfg)));mut(next);
+    const body={message:msg||'설정 바꿈',content:b64(JSON.stringify(next,null,2)+'\n'),branch:'main'};if(cfgSha)body.sha=cfgSha;
+    try{const r=await fetch(API+'/contents/config.json',{method:'PUT',headers:gh({'Content-Type':'application/json'}),body:JSON.stringify(body)});
+      if(r.ok){const j=await r.json();cfgSha=j.content&&j.content.sha;cfg=next;hideS=new Set(cfg.hide);keepS=new Set(cfg.keep);return true}
+      if(r.status===409||r.status===422)continue;
+      toast(r.status===401?'연결 코드가 틀렸거나 기한이 지났어요':r.status===403||r.status===404?'연결 코드에 Contents 쓰기 권한이 없어요':'저장 실패 ('+r.status+')');return false}
+    catch(e){toast('인터넷 연결을 확인해 주세요');return false}}
+  toast('다른 곳에서 동시에 고쳐서 저장을 못 했어요. 다시 눌러 주세요');return false}
+async function hideItem(id){const ok=await editCfg(c=>{c.hide=Array.from(new Set(c.hide.concat([id])));c.keep=c.keep.filter(x=>x!==id)},'숨김 1건');if(ok){toast('숨겼어요. 접어 둔 것에서 되돌릴 수 있어요');render()}}
+async function keepItem(id){const ok=await editCfg(c=>{c.keep=Array.from(new Set(c.keep.concat([id])));c.hide=c.hide.filter(x=>x!==id)},'맞는 글 1건');if(ok){toast('목록에 넣었어요');render()}}
+async function watchQ(q){const ok=await editCfg(c=>{if(!c.keywords.some(k=>sq(k.q)===sq(q)))c.keywords.push({q:q,must:[],on:true})},'검색어 더함: '+q);
+  if(ok){toast('다음 확인부터 계속 지켜봐요');const b=$('#lvWatch');if(b)b.outerHTML='<p class="note">계속 지켜보는 검색어에 넣었어요.</p>'}}
+async function collectNow(){
+  if(!tok){toast('연결 코드를 넣어야 할 수 있어요');return}
+  const t0=Date.now(),before=status&&status.last;
+  const err=await dispatch('','all'+t0.toString(36));if(err){toast(err);return}
+  toast('전체 다시 모으기를 맡겼어요. 1~3분 걸려요');setUp('<span class="spin"></span>전체 다시 모으는 중… 끝나면 저절로 바뀌어요');
+  clearInterval(runTimer);let n=0;
+  runTimer=setInterval(async()=>{n++;
+    try{const st=pj(await rawApi('status.json','data'));if(st&&st.last&&st.last!==before&&Date.parse(st.last)>=t0-120000&&st.lastMode==='manual'){clearInterval(runTimer);setUp('');await loadAll();toast('다시 모았어요');return}}catch(e){}
+    if(n%4===0){const s=await runState(t0);if(s==='failure'){clearInterval(runTimer);setUp('다시 모으기 중 오류가 났어요. <a href="'+ACTIONS_URL+'" target="_blank" rel="noopener">깃허브 실행 기록</a> 확인');}}
+    if(Date.now()-t0>420000){clearInterval(runTimer);setUp('')}},8000)}
+function setUp(h){const u=$('#upbar');u.innerHTML=h;u.style.display=h?'block':'none'}
+
+/* ---------- 설정 화면 ---------- */
+function openSheet(focus){renderSheet();$('#sheet').classList.add('on');document.body.style.overflow='hidden';
+  if(focus){const el=document.getElementById(focus);if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),50)}}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow=''}
+const GUIDE={
+  naver:{t:'네이버 (뉴스·블로그·카페·지식iN·웹문서)',keys:['NAVER_ID','NAVER_SECRET'],steps:[
+    '네이버 클라우드 플랫폼(ncloud.com)에 로그인하고 콘솔에서 NAVER API HUB 이용 신청',
+    'Application 등록에서 검색 API 고르기',
+    '나온 Client ID와 Client Secret 복사',
+    '아래 키 넣는 곳에서 이름 NAVER_ID 에 Client ID, 한 번 더 열어 NAVER_SECRET 에 Client Secret 저장'],
+    note:'예전에 받은 네이버 개발자센터 키가 있으면 그걸 넣어도 돼요 (2027년 6월 30일까지). API HUB는 지금 무료인데 가입할 때 결제 카드를 요구할 수 있어요.'},
+  daum:{t:'다음 (웹문서·블로그·카페·영상)',keys:['KAKAO_KEY'],steps:[
+    'developers.kakao.com 에 카카오 계정으로 로그인',
+    '내 애플리케이션에서 애플리케이션 추가 (이름은 아무거나)',
+    '앱 키 화면의 REST API 키 복사',
+    '아래 키 넣는 곳에서 이름 KAKAO_KEY 로 저장'],note:'다음 영상 검색은 유튜브 영상도 같이 찾아서, 유튜브 키가 없어도 영상이 어느 정도 잡혀요.'},
+  youtube:{t:'유튜브 (영상·숏츠, 조회수)',keys:['YT_KEY'],steps:[
+    'console.cloud.google.com 에서 새 프로젝트 만들기',
+    'API 및 서비스, 라이브러리에서 YouTube Data API v3 찾아 사용 누르기',
+    '사용자 인증 정보, 사용자 인증 정보 만들기, API 키 만들고 복사',
+    '아래 키 넣는 곳에서 이름 YT_KEY 로 저장'],note:'하루 무료 사용량 안에 들도록 유튜브는 3시간마다 찾게 맞춰 놨어요.'},
+  ntfy:{t:'휴대폰 알림 (ntfy 앱)',keys:['NTFY_TOPIC'],steps:[
+    '경쟁사 추적 알림에 쓰는 ntfy 앱의 알림 이름을 그대로 써도 되고, 새 이름을 만들어 구독해도 돼요',
+    '아래 키 넣는 곳에서 이름 NTFY_TOPIC 에 알림 이름 저장'],note:'새 글이 잡히면 알림이 와요. 밤 11시부터 아침 7시까지는 모아 뒀다가 7시 넘어 한 번에 보내요.'},
+  alert:{t:'구글 알리미 (키 필요 없음)',keys:[],steps:[
+    'google.com/alerts 에서 검색어 넣기',
+    '옵션 표시를 눌러 수신 위치를 RSS 피드로 바꾸고 알림 만들기',
+    '목록의 RSS 아이콘을 꾹 눌러 주소 복사',
+    '이 화면 검색어 설정의 구글 알리미 칸에 붙여넣고 저장'],note:'구글이 웹 전체에서 새로 찾은 글을 보내 줘요.'}};
+function keyState(p){if(!status||!status.prov)return'<span class="small">첫 수집 전</span>';
+  if(p==='ntfy')return status.notifyErr?'<span class="bad">'+esc(status.notifyErr)+'</span>':status.notified?'<span class="ok">보냄 '+esc(fmt(status.notified,true))+'</span>':'<span class="small">넣었는지는 새 글이 잡힐 때 알 수 있어요</span>';
+  const s=status.prov[p]||{};if(s.err)return'<span class="bad">오류: '+esc(s.err)+'</span>';
+  if(!s.on)return'<span class="small">'+esc(s.why||'꺼짐')+'</span>';return'<span class="ok">켜짐</span> <span class="small">'+(s.last?esc(fmt(s.last,true))+' 확인':'')+'</span>'}
+function renderSheet(){
+  const c=cfg||normCfg({});const ro=!tok;
+  let h='<div class="sb" id="sTok"><h3>연결 코드</h3>';
+  h+=tok?'<p class="note"><span class="ok">이 기기는 연결됨.</span> 새로 검색, 검색어 고치기, 숨기기를 할 수 있어요.</p><div class="row"><button class="btn red" id="tokDel">이 기기에서 연결 코드 지우기</button></div>'
+    :'<p class="note">지금은 보기만 돼요. 깃허브 연결 코드를 넣으면 새로 검색과 설정 고치기를 할 수 있어요. 코드는 이 기기에만 저장돼요.</p><input class="fld" id="tokIn" type="password" placeholder="github_pat_ 로 시작하는 코드 붙여넣기" autocomplete="off"><div class="row"><button class="btn" id="tokSave">저장</button></div>'+
+      '<details class="kg"><summary>연결 코드 만드는 법</summary><ol class="steps"><li><a href="'+TOKEN_URL+'" target="_blank" rel="noopener">깃허브 토큰 만들기 화면</a> 열기</li><li>Token name 아무거나, Expiration은 원하는 기간</li><li>Repository access 에서 Only select repositories, brand-radar 고르기</li><li>Permissions 에서 Contents 와 Actions 를 Read and write 로</li><li>Generate token 누르고 나온 코드를 복사해서 위 칸에 붙여넣기</li></ol></details>';
+  h+='</div>';
+  h+='<div class="sb"><h3>지금 다시 모으기</h3><p class="note">1시간을 기다리지 않고 바로 전체를 다시 찾아요. 오래된 글까지 더 깊게 찾아요.</p><div class="row"><button class="btn" id="runAll"'+(ro?' disabled':'')+'>전체 다시 모으기</button></div></div>';
+  h+='<div class="sb" id="sKw"><h3>계속 지켜보는 검색어</h3><p class="small">같이 보여야 할 말을 비우면 검색어 낱말이 모두 들어간 글만 남겨요. 적어 두면 그중 하나만 들어 있어도 남겨요. 흔한 말(예: 새로고침)은 같이 보여야 할 말을 꼭 적어 두세요.</p><div id="kwRows">';
+  c.keywords.forEach((k,i)=>{h+=kwRow(k,ro)});
+  h+='</div>'+(ro?'':'<div class="row"><button class="btn sub" id="kwAdd">검색어 더하기</button></div>');
+  h+='<h3 style="margin-top:14px">빼는 말</h3><p class="small">이 말이 들어간 글은 접어 둬요 (이름만 같은 다른 회사 등). 쉼표로 나눠요.</p><input class="fld" id="exIn" value="'+esc(c.exclude.join(', '))+'"'+(ro?' disabled':'')+'>';
+  h+='<h3 style="margin-top:14px">구글 알리미 RSS 주소</h3><p class="small">한 줄에 하나씩. 만드는 법은 아래 출처 키 안내에 있어요.</p><textarea class="fld" id="alIn"'+(ro?' disabled':'')+'>'+esc(c.alerts.join('\n'))+'</textarea>';
+  h+='<h3 style="margin-top:14px">알림 쉬는 시간</h3><div class="row">'+hourSel('qA',c.quiet[0],ro)+' 부터 '+hourSel('qB',c.quiet[1],ro)+' 까지</div>';
+  h+=ro?'<p class="note">연결 코드를 넣으면 고칠 수 있어요.</p>':'<div class="row"><button class="btn" id="kwSave">검색어 설정 저장</button></div>';
+  h+='</div>';
+  h+='<div class="sb" id="sKeys"><h3>출처 키 상태</h3>';
+  for(const p of['naver','daum','youtube','ntfy','alert']){const g=GUIDE[p];
+    h+='<div class="kst"><span class="nm">'+(p==='ntfy'?'휴대폰 알림':P[p].n)+'</span><span class="sv">'+(p==='alert'?(c.alerts.length?keyState(p):'<span class="small">주소 없음</span>'):keyState(p))+'</span></div>';
+    h+='<details class="kg"><summary>'+esc(g.t)+' 넣는 법</summary><ol class="steps">'+g.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(g.keys.length?'<p class="small">넣을 이름: '+g.keys.map(k=>'<span class="mono">'+k+'</span>').join(' ')+'</p><div class="row"><a class="btn sub" style="text-decoration:none" href="'+SECRET_URL+'" target="_blank" rel="noopener">키 넣는 곳 열기</a></div>':'')+'<p class="small">'+esc(g.note)+'</p></details>'}
+  h+='<p class="small">넣은 키는 <a href="'+SECRETS_URL+'" target="_blank" rel="noopener">깃허브 비밀 칸</a>에만 있고 이 화면이나 휴대폰에는 저장되지 않아요. 키를 넣으면 다음 확인 때부터 켜져요.</p></div>';
+  const runs=(status&&status.runs||[]).slice(0,12);
+  h+='<div class="sb"><h3>최근 실행</h3>'+(runs.length?'<table class="log">'+runs.map(r=>'<tr><td>'+esc(fmt(r.at,true))+'</td><td>'+(r.mode==='manual'?'직접':'자동')+'</td><td>새로 '+(r.new||0)+'</td><td>'+esc(Object.entries(r.err||{}).map(([p,e])=>(P[p]?P[p].n:p)+' '+e).join(', '))+'</td></tr>').join('')+'</table>':'<p class="note">아직 기록이 없어요.</p>')+
+    '<p class="small"><a href="'+ACTIONS_URL+'" target="_blank" rel="noopener">깃허브 실행 기록 전체 보기</a></p></div>';
+  h+='<div class="sb"><h3>버전</h3><p class="note">Ver '+VER+(status&&status.ver?' · 수집기 '+esc(status.ver):'')+'</p><div class="row"><button class="btn sub" id="upChk">업데이트 확인</button></div>'+
+    '<p class="small">네이버 검색 약관이 검색 결과 보관을 21일까지로 정해서, 모든 출처를 마지막으로 검색에 잡힌 날부터 21일만 보관해요. 계속 검색에 잡히는 글은 계속 남아요. 휴대폰에는 목록을 저장하지 않고 열 때마다 새로 받아요.</p></div>';
+  $('#shBody').innerHTML=h}
+function hourSel(id,v,ro){let o='';for(let i=0;i<24;i++)o+='<option value="'+i+'"'+(i===+v?' selected':'')+'>'+i+'시</option>';return'<select class="fld" style="width:auto" id="'+id+'"'+(ro?' disabled':'')+'>'+o+'</select>'}
+function kwRow(k,ro){return'<div class="kwr'+(k.on?'':' offk')+'"><div class="l1"><label class="sw"><input type="checkbox" class="kon"'+(k.on?' checked':'')+(ro?' disabled':'')+'>켜짐</label><input class="fld kq" value="'+esc(k.q)+'" placeholder="검색어"'+(ro?' disabled':'')+'>'+(ro?'':'<button class="x kdel" title="지우기">지우기</button>')+'</div>'+
+  '<input class="fld km" value="'+esc((k.must||[]).join(', '))+'" placeholder="같이 보여야 할 말 (쉼표로, 비워도 됨)"'+(ro?' disabled':'')+'></div>'}
+async function saveKw(){
+  const rows=[...document.querySelectorAll('#kwRows .kwr')];const kws=[];
+  for(const r of rows){const q=r.querySelector('.kq').value.replace(/\s+/g,' ').trim();if(!q||kws.some(k=>sq(k.q)===sq(q)))continue;
+    kws.push({q:q,must:r.querySelector('.km').value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean),on:r.querySelector('.kon').checked})}
+  if(kws.length>20){toast('검색어는 20개까지만 돼요');return}
+  const ex=$('#exIn').value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+  const al=$('#alIn').value.split(/\s*\n\s*/).map(s=>s.trim()).filter(Boolean);
+  const bad=al.filter(u=>!/^https:\/\/(www\.)?google\.(com|co\.kr)\/alerts\/feeds\//.test(u));
+  if(bad.length){toast('구글 알리미 RSS 주소가 아닌 게 있어요');return}
+  const qa=+$('#qA').value,qb=+$('#qB').value;
+  const b=$('#kwSave');b.disabled=true;b.textContent='저장하는 중…';
+  const ok=await editCfg(c=>{c.keywords=kws;c.exclude=ex;c.alerts=al;c.quiet=[qa,qb]},'검색어 설정 바꿈');
+  b.disabled=false;b.textContent='검색어 설정 저장';
+  if(ok){toast('저장했어요. 다음 확인부터 바뀌어요');render();renderSheet()}}
+async function saveTok(){
+  const t=($('#tokIn').value||'').trim().replace(/^["']|["']$/g,'');if(!t){toast('코드를 붙여넣어 주세요');return}
+  const b=$('#tokSave');b.disabled=true;b.textContent='확인하는 중…';
+  let msg='';
+  try{const r=await fetch(API,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(r.status===401)msg='코드가 틀렸거나 기한이 지났어요';
+    else if(r.status===403||r.status===404)msg='이 코드는 brand-radar 저장소 권한이 없어요. Repository access에 brand-radar를 골라 주세요';
+    else if(!r.ok)msg='확인 실패 ('+r.status+')';
+    else{const j=await r.json();if(j.permissions&&j.permissions.push===false)msg='읽기만 되는 코드예요. Contents를 Read and write로 해 주세요'}}
+  catch(e){msg='인터넷 연결을 확인해 주세요'}
+  b.disabled=false;b.textContent='저장';
+  if(msg){toast(msg);return}
+  tok=t;lsSet('radarTok',t);toast('연결했어요');await loadAll();renderSheet()}
+
+/* ---------- 업데이트 ---------- */
+async function checkUpdate(manual){try{const j=pj(await getText('version.json?t='+Date.now()));
+  if(j&&j.v&&j.v!==VER){setUp('새 버전 Ver '+esc(j.v)+' 이 나왔어요 <button class="btn" id="upGo" style="padding:5px 10px;margin-left:6px">업데이트</button>');if(manual)closeSheet()}
+  else if(manual)toast('지금이 최신이에요 (Ver '+VER+')')}catch(e){if(manual)toast('확인 실패')}}
+function doUpdate(){const u=new URL(location.href);u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
+
+/* ---------- 이벤트 ---------- */
+let tt=null;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-open]');if(!t)return;
+  if(t.dataset.p){tab=t.dataset.p;typeF='all';showOff=false;render();return}
+  if(t.dataset.t){typeF=t.dataset.t;renderFilters();renderList();return}
+  if(t.dataset.tab){tab=t.dataset.tab;typeF='all';find='';$('#qIn').value='';render();window.scrollTo({top:$('#tabs').offsetTop-90,behavior:'smooth'});return}
+  if(t.dataset.key){openSheet('sKeys');return}
+  if(t.dataset.open==='keys'){openSheet('sKeys');return}
+  if(t.dataset.hide){hideItem(t.dataset.hide);return}
+  if(t.dataset.keep){keepItem(t.dataset.keep);return}
+  switch(t.id){
+    case'bSet':openSheet();break;case'shX':closeSheet();break;case'bReload':loadAll().then(()=>toast('새로 불러왔어요'));break;
+    case'bLive':liveSearch();break;case'lvX':clearInterval(liveTimer);$('#live').hidden=true;break;
+    case'lvWatch':watchQ(t.dataset.q);break;case'offT':showOff=!showOff;renderList();break;
+    case'tokSave':saveTok();break;case'tokDel':if(confirm('이 기기에서 연결 코드를 지울까요?')){tok='';lsSet('radarTok',null);cfgSha=null;loadAll();renderSheet();toast('지웠어요')}break;
+    case'runAll':closeSheet();collectNow();break;case'kwSave':saveKw();break;
+    case'kwAdd':$('#kwRows').insertAdjacentHTML('beforeend',kwRow({q:'',must:[],on:true},false));$('#kwRows').lastElementChild.querySelector('.kq').focus();break;
+    case'upChk':checkUpdate(true);break;case'upGo':doUpdate();break}
+  if(t.classList.contains('kdel')){t.closest('.kwr').remove()}});
+document.addEventListener('change',e=>{if(e.target.id==='per'){period=e.target.value;renderList()}
+  if(e.target.classList.contains('kon'))e.target.closest('.kwr').classList.toggle('offk',!e.target.checked)});
+$('#qIn').addEventListener('input',()=>{find=$('#qIn').value.trim();renderLinks();render()});
+$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();liveSearch()}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&status&&Date.now()-Date.parse(status.last)>65*60e3)loadAll()});
+
+$('#ver').textContent=' Ver '+VER;
+seenInit();renderLinks();
+loadAll().catch(()=>{$('#list').innerHTML='<div class="empty">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'});
+checkUpdate(false);
+</script>
+</body>
+</html>

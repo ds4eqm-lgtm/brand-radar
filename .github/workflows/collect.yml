@@ -1,0 +1,62 @@
+name: 노출 레이더 수집
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # 매시 17분 (정각은 깃허브가 붐벼 자주 밀림)
+  workflow_dispatch:
+    inputs:
+      q:
+        description: "지금 검색할 검색어 (비우면 전체 다시 모으기)"
+        required: false
+        default: ""
+      rid:
+        description: "화면에서 보낸 요청 번호"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 프로그램 받기
+        uses: actions/checkout@v5
+
+      - name: 모은 자료 받기
+        uses: actions/checkout@v5
+        with:
+          ref: data
+          path: out
+
+      - name: 찾기
+        env:
+          NAVER_ID: ${{ secrets.NAVER_ID }}
+          NAVER_SECRET: ${{ secrets.NAVER_SECRET }}
+          KAKAO_KEY: ${{ secrets.KAKAO_KEY }}
+          YT_KEY: ${{ secrets.YT_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          Q: ${{ github.event.inputs.q }}
+          RID: ${{ github.event.inputs.rid }}
+          EVENT: ${{ github.event_name }}
+        run: python3 -I scripts/collect.py out
+
+      - name: 저장
+        working-directory: out
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "수집 $(TZ=Asia/Seoul date '+%m-%d %H:%M')"
+          for i in 1 2 3; do
+            if git push -q origin HEAD:data; then exit 0; fi
+            git pull -q --rebase origin data || true
+          done
+          exit 1
