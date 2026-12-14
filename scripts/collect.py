@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
-VER = "0.1"
+VER = "0.2"
 KST = ZoneInfo("Asia/Seoul")
 APP_URL = "https://ds4eqm-lgtm.github.io/brand-radar/"
 KEEP_DAYS = 21          # 관련 있는 것: 마지막으로 잡힌 날부터 21일
@@ -556,6 +556,9 @@ def judge(it, kw, cfg):
         return False, "같이 보여야 할 말(" + "·".join(must[:5]) + ") 없음"
     toks = [t for t in kw["q"].split() if len(t) >= 2] or [kw["q"]]
     miss = [t for t in toks if squash(t) not in tx]
+    if miss and len(toks) > 1 and not it.get("desc") and squash(toks[0]) in tx:
+        # 구글 뉴스처럼 제목만 오는 것은 검색에서 이미 낱말이 다 맞은 글이라, 첫 낱말만 제목에 보여도 남김
+        return True, ""
     if miss:
         return False, "'" + "·".join(miss) + "' 안 보임"
     return True, ""
